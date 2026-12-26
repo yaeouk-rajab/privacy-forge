@@ -229,6 +229,30 @@ demo content, not a missing seeder; the policy/connector bootstrap that
 used to require tinker too is now two real commands, `php artisan
 db:seed` and `php artisan connectors:register-reference`.)
 
+## Releasing
+
+After CI has passed for a commit on `main`, push a tag `vX.Y.Z` (or
+`vX.Y.Z-rc.1`) on it. The release builds both production images, smoke tests
+them together (`.github/scripts/smoke-test.sh` migrates a database, submits a
+data subject request over HTTPS and finds it in the admin queue; object storage
+and export bundles are not covered), publishes those same images to
+`ghcr.io/<owner>/<repository>-app` and `-web`, and creates a GitHub Release with
+their digests, SBOMs and build provenance.
+
+The `web` image contains `docker/Caddyfile`, whose site is the placeholder
+`demo.privacy-forge.example` with a self-signed certificate. For a real domain,
+mount your own Caddyfile at `/etc/caddy/Caddyfile`.
+
+The steps are in a shared workflow,
+[release-workflows](https://github.com/yaeouk-rajab/release-workflows), pinned
+to a commit in `.github/workflows/release.yml`. It signs the images, so verify
+with it as the signer:
+
+```bash
+gh attestation verify oci://ghcr.io/<owner>/<repository>-app@<digest> \
+  --repo <owner>/<repository> --signer-repo yaeouk-rajab/release-workflows
+```
+
 ## Documentation
 
 - [`docs/project-memory/`](docs/project-memory/) — brief, requirements,
