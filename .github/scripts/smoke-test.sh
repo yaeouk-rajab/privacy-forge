@@ -138,7 +138,10 @@ code="$(login "$password")"
 [ "$code" = 200 ] || fail "login got $code"
 
 queue="$(request -f "${json[@]}" "$url/api/v1/admin/dsar")"
-grep -qF subject@example.com <<<"$queue" || fail "the admin queue did not list the request: $queue"
+# The list leaves out the subject's identifier. The database starts empty, so
+# the one entry is the request submitted above.
+jq -e 'length == 1 and .[0].request_type == "access"' <<<"$queue" >/dev/null ||
+  fail "the admin queue did not list the request: $queue"
 echo "submitted a request over HTTPS and found it in the admin queue"
 
 [ "$(docker inspect -f '{{.State.Running}}' privacy-forge-smoke-worker)" = true ] ||
