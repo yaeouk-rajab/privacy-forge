@@ -1368,3 +1368,15 @@ able to write) or insert a new "version" row that never went through
 accepted" section and the updated T-16 row both say this plainly. Full
 closure would mean redesigning policy versioning to be as genuinely
 append-only as `audit_log_entries` is, which is out of scope here.
+
+---
+
+## 2026-12-26 — Release images; Inertia 3; `pcntl` in the production image
+
+- **Release:** a version tag publishes the `app` and `web` images from
+  `docker/Dockerfile.prod`, after `.github/scripts/smoke-test.sh` passes.
+- **Inertia 1 → 3:** `inertiajs/inertia-laravel` 1 does not allow PHP 8.5, which
+  `Dockerfile.prod` uses. Upgrading was preferred to moving the image back to
+  PHP 8.4. `axios` is no longer needed.
+- **`pcntl`:** reverses the earlier choice to leave it out of the production
+  image. Without it `queue:work` ignores SIGTERM and is killed mid-job.

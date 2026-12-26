@@ -6,6 +6,18 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added (2026-12-26)
+- Tag-driven release of the `app` and `web` images, with an end-to-end smoke
+  test that also runs in CI.
+
+### Changed (2026-12-26)
+- Upgraded Inertia from 1 to 3 (Inertia 1 does not support the PHP 8.5 used by
+  the production image) and updated packages with published advisories.
+
+### Fixed (2026-12-26)
+- The production image did not build on PHP 8.5, and its queue worker could not
+  stop cleanly.
+
 ### Added (Session 21, 2026-08-18)
 - **Retention policy management UI** (`/admin/retention`): view/create
   data categories and retention policies, with a dry-run preview button

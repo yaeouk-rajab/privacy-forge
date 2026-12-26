@@ -109,6 +109,8 @@ services:
   worker:
     image: privacy-forge-app-prod:latest
     command: ["php", "artisan", "queue:work", "--tries=3"]
+    # The image's default stop signal is for PHP-FPM; the worker needs SIGTERM.
+    stop_signal: SIGTERM
     env_file: .env
     environment:
       - APP_ENV=production

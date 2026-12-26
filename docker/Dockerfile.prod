@@ -11,9 +11,8 @@
 # split docs/project-memory/08-deployment-and-operations.md's deployment
 # plan calls for:
 #   - `app` — PHP-FPM, application code + compiled frontend assets, no
-#     Node.js/npm/Playwright and no dev-only PHP extensions
-#     (sockets/pcntl are test-only, per decision log Session 13 — this
-#     image never runs tests/Browser/, so they're not installed here).
+#     Node.js/npm/Playwright. `pcntl` lets the queue worker stop cleanly;
+#     `sockets` is only needed by tests/Browser/, so it is not installed.
 #   - `web` — Caddy, serves public/build's static output directly and
 #     reverse-proxies dynamic requests to `app` via php_fastcgi.
 # `docker compose -f docker-compose.prod.yml build` builds both targets
@@ -44,9 +43,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libpq-dev \
         libzip-dev \
         ca-certificates \
-    && docker-php-ext-install pdo pdo_pgsql zip opcache \
+    && docker-php-ext-install pdo pdo_pgsql zip pcntl \
     && rm -rf /var/lib/apt/lists/*
 
+# OPcache is built into PHP 8.5, so it is only configured here.
 # php.net's own documented "recommended production settings."
 # validate_timestamps=0 means a code change requires a container
 # restart to be picked up — correct for an immutable production image
